@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero Budget Automation | Perspective #07</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💰 Rs. 0 Automation Prototype</h1>
+            <p class="subtitle">Perspective #07: The Zero Budget Visionary</p>
+            <div class="badge-group">
+                <span class="badge badge-green">💰 Budget: Rs. 0</span>
+                <span class="badge badge-blue">🔓 No Vendor Lock-in</span>
+                <span class="badge badge-purple">👤 Human-in-the-Loop</span>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="status-card" id="statusCard">
+            <h3>🖥️ System Status</h3>
+            <div class="status-row">
+                <span>Ollama (Local LLM):</span>
+                <span id="ollamaStatus" class="status-loading">Checking...</span>
+            </div>
+            <div class="status-row">
+                <span>Available Models:</span>
+                <span id="modelList">-</span>
+            </div>
+            <div class="status-row">
+                <span>Vendor Lock-in:</span>
+                <span class="status-success">None</span>
+            </div>
+            <div class="status-row">
+                <span>Data Privacy:</span>
+                <span class="status-success">100% Local</span>
+            </div>
+        </div>
+
+        <!-- Main Input -->
+        <div class="card">
+            <h3>🤖 Generate AI Output (Rs. 0)</h3>
+            <label for="prompt">What do you want to create?</label>
+            <textarea id="prompt" rows="4" placeholder="Examples:
+- Write a marketing email about our new AI product
+- Create a LinkedIn thread about automation
+- Write a blog post intro about zero-budget tools
+- Generate a content strategy for next quarter"></textarea>
+            
+            <div class="input-row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useMock">
+                    <label for="useMock">Use mock mode (if Ollama not installed)</label>
+                </div>
+            </div>
+            
+            <button id="generateBtn" onclick="generate()">✨ Generate (Rs. 0)</button>
+        </div>
+
+        <!-- Output Section -->
+        <div class="card" id="outputCard" style="display: none;">
+            <h3>📝 AI Output</h3>
+            <div class="source-badge" id="sourceBadge"></div>
+            <div id="output" class="output-box"></div>
+            
+            <div class="review-section">
+                <h4>👤 Human Review Required</h4>
+                <p class="review-note">Per the Rs. 0 Automation Manifesto, all AI outputs must be reviewed by a human before use.</p>
+                
+                <div class="review-buttons">
+                    <button id="approveBtn" class="btn-approve" onclick="reviewOutput(true)">✅ Approve & Use</button>
+                    <button id="rejectBtn" class="btn-reject" onclick="reviewOutput(false)">❌ Reject & Regenerate</button>
+                </div>
+                
+                <div class="feedback-group" id="feedbackGroup" style="display: none;">
+                    <label for="feedback">Feedback (for improvement):</label>
+                    <textarea id="feedback" rows="2" placeholder="What was wrong? What should change?"></textarea>
+                    <button onclick="submitRejection()">Submit Feedback</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Generating using local LLM (Rs. 0)...</p>
+        </div>
+
+        <!-- Manifesto Footer -->
+        <div class="footer">
+            <hr>
+            <p class="manifesto-quote">
+                "The question isn't 'What can we afford to automate?'<br>
+                It's 'What should we automate?' — and that's best answered at Rs. 0."
+            </p>
+            <p class="footer-note">
+                🔒 All processing happens locally. No API calls. No data leaves your machine.<br>
+                💰 Total software budget: <strong>Rs. 0</strong>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Check system status on load
+        async function checkStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                const ollamaSpan = document.getElementById('ollamaStatus');
+                if (data.ollama_installed) {
+                    ollamaSpan.innerHTML = '<span class="status-success">✅ Installed (Local LLM Active)</span>';
+                } else {
+                    ollamaSpan.innerHTML = '<span class="status-warning">⚠️ Not installed (using mock mode - install Ollama for real Rs. 0 inference)</span>';
+                }
+                
+                // Get models if available
+                if (data.ollama_installed) {
+                    const modelsResponse = await fetch('/status');
+                    // This is simplified - in production you'd have a models endpoint
+                }
+            } catch (e) {
+                document.getElementById('ollamaStatus').innerHTML = '<span class="status-error">Could not check status</span>';
+            }
+        }
+        
+        // Generate AI output
+        async function generate() {
+            const prompt = document.getElementById('prompt').value;
+            const useMock = document.getElementById('useMock').checked;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a prompt');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('outputCard').style.display = 'none';
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        prompt: prompt,
+                        use_mock: useMock,
+                        model: 'qwen2.5:7b'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('output').innerHTML = data.output.replace(/\n/g, '<br>');
+                    document.getElementById('sourceBadge').innerHTML = `🔍 Source: ${data.source} | Model: ${data.model}`;
+                    document.getElementById('outputCard').style.display = 'block';
+                    
+                    // Store current output for review
+                    window.currentOutput = data.output;
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // Review output
+        let currentReviewState = null;
+        
+        function reviewOutput(approved) {
+            if (approved) {
+                // Approved - show confirmation
+                alert('✅ Output approved. Human accountability maintained.\n\nThis output is now ready for use per the Rs. 0 Automation Manifesto.');
+            } else {
+                // Rejected - show feedback form
+                document.getElementById('feedbackGroup').style.display = 'block';
+                currentReviewState = 'rejected';
+            }
+        }
+        
+        async function submitRejection() {
+            const feedback = document.getElementById('feedback').value;
+            
+            const response = await fetch('/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    output: window.currentOutput,
+                    approved: false,
+                    feedback: feedback
+                })
+            });
+            
+            const data = await response.json();
+            alert('❌ Output rejected. Feedback recorded. The system will improve.\n\n' + data.message);
+            
+            // Reset
+            document.getElementById('feedbackGroup').style.display = 'none';
+            document.getElementById('feedback').value = '';
+            document.getElementById('outputCard').style.display = 'none';
+        }
+        
+        // Load status on page load
+        checkStatus();
+    </script>
+</body>
+</html>
